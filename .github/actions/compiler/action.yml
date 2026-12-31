@@ -1,0 +1,22 @@
+name: Compiler
+description: Puts the tools of an x64 developer prompt on the path of the steps that follow, as build.ps1 does for itself.
+runs:
+  using: composite
+  steps:
+    - shell: pwsh
+      run: |
+        $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+        # (ASan: AddressSanitizer and libFuzzer are a component of their own.)
+        $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 Microsoft.VisualStudio.Component.VC.ASAN -property installationPath | Select-Object -First 1
+        if (-not $vs) { throw 'There is no Visual Studio with the C++ tools and AddressSanitizer on this image.' }
+        $vcvars = Join-Path $vs 'VC\Auxiliary\Build\vcvars64.bat'
+        $variables = @(& "$env:SystemRoot\System32\cmd.exe" /d /c "`"$vcvars`" >nul 2>&1 && set")
+        if ($LASTEXITCODE -ne 0 -or -not ($variables -match '^VSCMD_VER=')) { throw "$vcvars could not set up the compiler." }
+        foreach ($line in $variables) {
+            $i = $line.IndexOf('=')
+            if ($i -le 0) { continue }
+            $name = $line.Substring(0, $i)
+            $value = $line.Substring($i + 1)
+            if ([Environment]::GetEnvironmentVariable($name) -cne $value) { "$name=$value" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8 }
+        }
+        "The compiler of $vs"

@@ -1,0 +1,13 @@
+V	1
+S	9f4752ddbf3cbaea	4242	17	134114112000000000	134114111950000000	0	1	1	unknown	tool.exe	C:\\Folder\\tool.exe	tool.exe\t--text "a\nb" \\\\ é€	MACHINE\\somebody	
+F	9f4752ddbf3cbaea	valid	Example	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	0
+E	9f4752ddbf3cbaea	134114112600000000	exact	3221225477
+S	52be15452ed8841	4243	17	134114112010000000	134114111960000000	0	1	1	unknown	tool.exe	C:\\Folder\\tool.exe	tool.exe\t--text "a\nb" \\\\ é€	MACHINE\\somebody	
+A	52be15452ed8841	0	0	0	0	medium		D:\\elsewhere\\tool.exe			
+S	52dab94a0f2bbde0	4244	17	134114112020000000	134114111970000000	0	1	1	unknown	tool.exe	C:\\Folder\\tool.exe	tool.exe\t--text "a\nb" \\\\ é€	MACHINE\\somebody	
+O	52dab94a0f2bbde0	service	0	service		Example	Example		
+E	52dab94a0f2bbde0	0	unseen	
+S	9f4752ddbf3cbaea	4242	17	134114112000000000	134114111950000000	0	1	1	unknown	tool.exe	C:\\Folder\\tool.exe	tool.exe\t--text "a\nb" \\\\ é€	MACHINE\\somebody	
+F	9f4752ddbf3cbaea	valid	Example	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	0
+E	9f4752ddbf3cbaea	134114112600000000	exact	3221225477
+S	52be15452ed8841	4243	17	134114112010000000	134114111960000000	0	1	1	unknown	tool.exe	C:\\Folder\\tool.exe	tool.exe\t--text "a\nb" \\\\ é€	MACHINE\\somebody	

@@ -1,0 +1,1 @@
+<Package><Applications><Application Executable="App\app.exe"><VisualElements Logo="images\logo.png" SmallLogo="images\small.png" BackgroundColor="teal"/>

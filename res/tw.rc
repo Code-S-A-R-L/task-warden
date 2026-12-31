@@ -1,0 +1,11 @@
+#include "resource.h"
+
+#pragma code_page(65001)
+
+IDI_APP ICON "taskwarden.ico"
+1 24 "tw.embedded.manifest"   // res/tw.manifest with the version filled in (CMakeLists.txt)
+
+#define TW_RC_DESCRIPTION TW_PRODUCT_NAME " command-line tool"
+#define TW_RC_INTERNAL_NAME "tw"
+#define TW_RC_FILE_NAME TW_PRODUCT_CLI_EXE
+#include "versioninfo.rc"

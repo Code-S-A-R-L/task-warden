@@ -1,0 +1,5 @@
+# Text is kept with LF in the repository and has CRLF in every working copy, whatever a contributor's
+# own git settings say: Windows PowerShell, the resource compiler and cmd expect it.
+* text=auto eol=crlf
+*.png binary
+*.ico binary

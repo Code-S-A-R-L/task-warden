@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- Version 6 of Windows' own controls. Not read by Windows when the program starts (that is resource 1,
+     taskwarden.manifest), but by the program itself while it makes one of those controls: see
+     ModernControls in src/ui/widget_theme.h. When Windows cannot provide them, the program runs with the
+     plain controls every Windows has. -->
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+  <dependency>
+    <dependentAssembly>
+      <assemblyIdentity type="win32" name="Microsoft.Windows.Common-Controls" version="6.0.0.0"
+                        processorArchitecture="*" publicKeyToken="6595b64144ccf1df" language="*"/>
+    </dependentAssembly>
+  </dependency>
+</assembly>

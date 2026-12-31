@@ -1,0 +1,6 @@
+﻿# Task Warden settings
+page=Events
+theme = 1
+quoted=" two words "
+empty=
+text=héllo

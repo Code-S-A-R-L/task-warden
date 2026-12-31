@@ -1,0 +1,50 @@
+// The version resource of the programs. Included by taskwarden.rc and tw.rc, and by those of the test
+// programs, which say first what differs: TW_RC_DESCRIPTION, TW_RC_INTERNAL_NAME and TW_RC_FILE_NAME; and
+// TW_RC_SPECIAL_TEXT for a file that is not the program itself: what it is instead.
+#include <winver.h>
+#include "core/product_names.h"
+#include "version.rc.h"
+
+#ifdef TW_RC_SPECIAL_TEXT
+#define TW_RC_SPECIAL_FLAG VS_FF_SPECIALBUILD
+#else
+#define TW_RC_SPECIAL_FLAG 0x0L
+#endif
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION TW_RC_VERSION
+ PRODUCTVERSION TW_RC_VERSION
+ FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+ FILEFLAGS (TW_RC_DEBUG_FLAG | TW_RC_PRIVATE_FLAG | TW_RC_SPECIAL_FLAG)
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+#if TW_BUILD_NUMBER != 0 || TW_BUILD_LOCAL
+            VALUE "BuildSources", TW_BUILD_SOURCES
+#endif
+            VALUE "CompanyName", TW_PRODUCT_PUBLISHER
+            VALUE "FileDescription", TW_RC_DESCRIPTION
+            VALUE "FileVersion", TW_RC_VERSION_TEXT
+            VALUE "InternalName", TW_RC_INTERNAL_NAME
+            VALUE "LegalCopyright", TW_PRODUCT_COPYRIGHT ". Licensed under the GNU General Public License v3.0 with an additional term under section 7(b)."
+            VALUE "OriginalFilename", TW_RC_FILE_NAME
+#ifdef TW_RC_PRIVATE_TEXT
+            VALUE "PrivateBuild", TW_RC_PRIVATE_TEXT
+#endif
+            VALUE "ProductName", TW_PRODUCT_NAME
+            VALUE "ProductVersion", TW_RC_PRODUCT_TEXT
+#ifdef TW_RC_SPECIAL_TEXT
+            VALUE "SpecialBuild", TW_RC_SPECIAL_TEXT
+#endif
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

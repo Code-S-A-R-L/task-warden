@@ -1,0 +1,3 @@
+# The inputs of the fuzz targets, byte for byte: some look like text, and none may have its line ends changed.
+* -text
+.gitattributes text eol=crlf

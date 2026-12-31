@@ -1,0 +1,21 @@
+# build output and anything generated
+build/
+CMakeUserPresets.json
+# what tools\dev\sheet.ps1 makes in the current folder, going by its example
+sheet.png
+# editor and tool state
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.swp
+*~
+# traces, dumps and logs that tests or a run may leave behind
+*.etl
+*.dmp
+*.pdb
+*.log
+# operating system litter
+Thumbs.db
+Desktop.ini
