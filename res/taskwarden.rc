@@ -1,0 +1,13 @@
+#include "resource.h"
+
+#pragma code_page(65001)
+
+IDI_APP ICON "taskwarden.ico"
+1 24 "taskwarden.embedded.manifest"   // res/taskwarden.manifest with the version filled in (CMakeLists.txt): what Windows reads at the start
+2 24 "controls.manifest"               // asked for by the program itself, while it runs (src/ui/widget_theme.cpp)
+TW_CLI_SHA256 RCDATA "tw_sha256.txt"   // the SHA-256 of the tw.exe of the same build (CMakeLists.txt)
+
+#define TW_RC_DESCRIPTION TW_PRODUCT_NAME
+#define TW_RC_INTERNAL_NAME "taskwarden"
+#define TW_RC_FILE_NAME TW_PRODUCT_GUI_EXE
+#include "versioninfo.rc"

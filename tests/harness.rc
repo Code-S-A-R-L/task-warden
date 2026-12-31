@@ -1,0 +1,3 @@
+// The test programs carry the manifest of the command line tool, so that Windows treats them the way
+// it treats what is tested: long paths, the heap, the display's real pixels.
+1 24 "tw.embedded.manifest"

@@ -1,0 +1,15 @@
+// The resources of tw-test.exe: those of tw.exe (see tw.rc), but for what says that this is not the
+// program itself.
+#include "resource.h"
+#include "hooks/program_names.h"
+
+#pragma code_page(65001)
+
+IDI_APP ICON "taskwarden.ico"
+1 24 "tw.embedded.manifest"
+
+#define TW_RC_DESCRIPTION TW_PRODUCT_NAME " command-line tool - test program, not for use"
+#define TW_RC_INTERNAL_NAME "tw-test"
+#define TW_RC_FILE_NAME TW_TEST_CLI_EXE
+#define TW_RC_SPECIAL_TEXT TW_TEST_MARK
+#include "versioninfo.rc"

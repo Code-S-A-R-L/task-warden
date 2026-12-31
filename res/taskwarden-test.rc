@@ -1,0 +1,17 @@
+// The resources of taskwarden-test.exe: those of taskwarden.exe (see taskwarden.rc), the same manifests
+// among them, but for what says that this is not the program itself.
+#include "resource.h"
+#include "hooks/program_names.h"
+
+#pragma code_page(65001)
+
+IDI_APP ICON "taskwarden.ico"
+1 24 "taskwarden.embedded.manifest"
+2 24 "controls.manifest"
+TW_CLI_SHA256 RCDATA "tw-test_sha256.txt"   // the SHA-256 of the tw-test.exe of the same build (CMakeLists.txt)
+
+#define TW_RC_DESCRIPTION TW_PRODUCT_NAME " - test program, not for use"
+#define TW_RC_INTERNAL_NAME "taskwarden-test"
+#define TW_RC_FILE_NAME TW_TEST_GUI_EXE
+#define TW_RC_SPECIAL_TEXT TW_TEST_MARK
+#include "versioninfo.rc"

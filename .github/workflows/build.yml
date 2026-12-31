@@ -1,0 +1,135 @@
+# What every change has to pass: the build with warnings as errors, the tests that need nothing of the
+# machine they run on, the same tests with AddressSanitizer, the static analysis, a minute of each fuzz
+# target, the formatting, and (once it is pushed) the build number that belongs to the sources. Each is a
+# job of its own, so that one that fails does not hide the others.
+#
+# Nothing is uploaded or published, and nothing here needs a secret. The programs that are handed out are
+# not made here (see build.ps1).
+name: Build
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: pwsh
+
+jobs:
+  release:
+    name: Release build and tests
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/compiler
+      # The number in buildnumber.txt is that of the sources it is committed with. Not asked of a pull
+      # request: a contributor's change of the sources has no number yet, and is not to give itself one
+      # (every two pull requests would collide in that file). It gets one when the owner numbers it.
+      - name: Check the build number
+        if: github.event_name == 'push'
+        run: ./build.ps1 -CheckNumber
+      - name: Configure
+        run: cmake -S . -B build/ci -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=cl -DTW_BUILD_TESTS=ON
+      - name: Build
+        run: cmake --build build/ci
+      - name: Test
+        run: ctest --test-dir build/ci -L hermetic --no-tests=error --output-on-failure
+
+  sanitizer:
+    name: Tests with AddressSanitizer
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/compiler
+      - name: Configure
+        run: cmake -S . -B build/asan -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=cl -DTW_BUILD_TESTS=ON -DTW_ASAN=ON
+      - name: Build
+        run: cmake --build build/asan
+      - name: Test
+        run: ctest --test-dir build/asan -L hermetic --no-tests=error --output-on-failure
+
+  analysis:
+    name: Static analysis
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/compiler
+      - name: Configure
+        run: cmake -S . -B build/analysis -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=cl -DTW_ANALYZE=ON
+      # (-k 0: what is wrong in one file does not hide what is wrong in the next.)
+      - name: Analyse src/core and src/ui
+        run: cmake --build build/analysis --target twcore twui -- -k 0
+
+  fuzz:
+    name: Fuzz targets, a minute each
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/compiler
+      - name: Configure
+        run: cmake -S . -B build/fuzz -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=cl -DTW_FUZZ=ON
+      - name: Build
+        run: cmake --build build/fuzz
+      # Each begins with the inputs that are committed. One that breaks a target is printed as Base64, to
+      # be added to them once the defect is mended: nothing is uploaded from here.
+      - name: Run
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          $failed = @()
+          foreach ($source in Get-ChildItem tests/fuzz -Filter 'fuzz_*.cpp') {
+              $name = $source.BaseName.Substring('fuzz_'.Length)
+              $program = "build/fuzz/fuzz_$name.exe"
+              $corpus = "tests/fuzz/corpus/$name"
+              if (-not (Test-Path $program)) { "::error::fuzz_$name was not built"; $failed += $name; continue }
+              if (-not (Test-Path $corpus)) { "::error::there are no inputs in $corpus"; $failed += $name; continue }
+              $new = Join-Path $env:RUNNER_TEMP "new/$name"
+              $found = Join-Path $env:RUNNER_TEMP "found/$name"
+              $null = New-Item -ItemType Directory -Force $new, $found
+              "::group::fuzz_$name"
+              & $program -max_total_time=60 -timeout=10 -rss_limit_mb=2048 -print_final_stats=1 "-artifact_prefix=$found/" $new $corpus
+              $code = $LASTEXITCODE
+              '::endgroup::'
+              if ($code -eq 0) { continue }
+              $failed += $name
+              "::error::fuzz_$name ended with exit code $code"
+              foreach ($file in Get-ChildItem $found -File) { "$($file.Name): $([Convert]::ToBase64String([IO.File]::ReadAllBytes($file.FullName)))" }
+          }
+          if ($failed) { throw "These targets failed: $($failed -join ', ')" }
+
+  format:
+    name: Formatting
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      # One version, named here: another one lays out the same code differently.
+      - name: Get clang-format
+        run: python -m pip install --disable-pip-version-check clang-format==20.1.8
+      - name: Check src, tests and the helpers under tools
+        run: |
+          if (-not (Test-Path .clang-format)) { throw 'There is no .clang-format in the repository.' }
+          $list = Join-Path $env:RUNNER_TEMP 'files.txt'
+          git ls-files 'src/*.cpp' 'src/*.h' 'tests/*.cpp' 'tests/*.h' 'tools/*.cpp' 'tools/*.h' | Out-File -FilePath $list -Encoding utf8NoBOM
+          clang-format --dry-run -Werror --style=file "--files=$list"
+          if ($LASTEXITCODE -ne 0) { throw 'Some files are not formatted as .clang-format says. clang-format -i <file> does it.' }

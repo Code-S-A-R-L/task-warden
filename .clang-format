@@ -1,0 +1,50 @@
+# The layout of the C++ sources, for clang-format 20.1.8 (other versions lay some things out differently:
+# use this one, as the build workflow does). Run it over src and tests after a change:
+#   clang-format -i <files>
+# The workflow fails for a file that is not laid out like this.
+#
+# What it does not do, and people do: comments are wrapped by hand, at about 100 columns, and stay as they
+# were written; one that does not fit behind its code within 120 columns goes on a line of its own above
+# it; a generated table stands between "clang-format off" and "clang-format on". Statements are not
+# joined with the comma operator, and a declaration names a few variables, not a dozen.
+---
+Language: Cpp
+BasedOnStyle: LLVM
+Standard: c++20
+ColumnLimit: 120
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+LineEnding: CRLF
+InsertNewlineAtEOF: true
+BreakBeforeBraces: Attach
+PointerAlignment: Left
+DerivePointerAlignment: false
+NamespaceIndentation: None
+AccessModifierOffset: -4
+IndentCaseLabels: true
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortLoopsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortLambdasOnASingleLine: Inline
+AllowShortCaseLabelsOnASingleLine: true
+AllowShortBlocksOnASingleLine: Empty
+AllowShortEnumsOnASingleLine: true
+BreakTemplateDeclarations: Yes
+SpaceAfterTemplateKeyword: true
+Cpp11BracedListStyle: true
+# Comments keep their words and their lines; one that follows code stands three spaces behind it, and the
+# ones on neighbouring lines stand under each other.
+ReflowComments: false
+SpacesBeforeTrailingComments: 3
+AlignTrailingComments:
+  Kind: Always
+  OverEmptyLines: 0
+# A file's own header first (it stands in a block of its own), then each block in order.
+SortIncludes: CaseSensitive
+IncludeBlocks: Preserve
+KeepEmptyLines:
+  AtStartOfBlock: false
+  AtEndOfFile: false
+MaxEmptyLinesToKeep: 1
+...

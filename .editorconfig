@@ -1,0 +1,18 @@
+# What every editor should do with the files here, so that a change shows only what was changed.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = crlf
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+max_line_length = 180
+
+# The C++ sources are laid out by clang-format (see .clang-format), which keeps code within 120 columns.
+[*.{cpp,h}]
+max_line_length = 120
+
+[*.{yml,yaml,json,manifest}]
+indent_size = 2

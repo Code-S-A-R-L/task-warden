@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- <Application Executable="no.exe"> -->
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10" xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10">
+  <Properties>
+    <DisplayName>Example &amp; Co</DisplayName>
+    <Logo>Assets\Store&#x4C;ogo.png</Logo>
+  </Properties>
+  <Applications>
+    <Application Id="First" Executable="Other/other.exe">
+      <uap:VisualElements Square44x44Logo="Assets\Other.png" BackgroundColor="transparent"/>
+    </Application>
+    <Application Id="Second" Executable="App\app.exe">
+      <uap:VisualElements DisplayName='a > b' Square150x150Logo="Assets\Wide.scale-200_altform-unplated.png" Square44x44Logo="Assets/Small.targetsize-32.png" BackgroundColor="#336699">
+        <![CDATA[ <VisualElements Logo="no"/> ]]>
+      </uap:VisualElements>
+    </Application>
+  </Applications>
+</Package>
